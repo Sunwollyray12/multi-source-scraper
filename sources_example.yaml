@@ -1,0 +1,62 @@
+# Multi-Source Scraper Configuration
+# -----------------------------------
+# Define your sources, selectors, and pagination rules here.
+# Supports both static (requests + BS4) and dynamic (Playwright) pages.
+
+rate_limit_seconds: 1.5   # Delay between requests (be polite)
+max_retries: 3             # Retry failed requests up to 3 times
+
+sources:
+
+  # ── Example 1: Static HTML site ──────────────────────────────
+  - name: "Books to Scrape"
+    url: "https://books.toscrape.com/catalogue/page-{n}.html"
+    method: static
+    item_selector: "article.product_pod"
+    fields:
+      title:
+        selector: "h3 a"
+        attribute: "title"
+      price: ".price_color"
+      availability: ".availability"
+      link:
+        selector: "h3 a"
+        attribute: "href"
+      rating:
+        selector: "p.star-rating"
+        attribute: "class"
+    pagination:
+      page_param: ""       # URL already has {n}
+      max_pages: 3
+
+  # ── Example 2: Quotes (another static site) ──────────────────
+  - name: "Quotes to Scrape"
+    url: "https://quotes.toscrape.com"
+    method: static
+    item_selector: "div.quote"
+    fields:
+      text: "span.text"
+      author: "small.author"
+      tags: "div.tags meta.keywords"
+    pagination:
+      next_selector: "li.next a"
+      max_pages: 5
+
+  # ── Example 3: Dynamic JS-rendered site ──────────────────────
+  # Uncomment to use (requires: playwright install chromium)
+  #
+  # - name: "JS Rendered SPA"
+  #   url: "https://example-spa.com/products"
+  #   method: dynamic
+  #   wait_selector: ".product-card"
+  #   item_selector: ".product-card"
+  #   fields:
+  #     name: ".product-name"
+  #     price: ".product-price"
+  #     description: ".product-desc"
+  #     image:
+  #       selector: "img"
+  #       attribute: "src"
+  #   pagination:
+  #     next_selector: "button.load-more"
+  #     max_pages: 3
